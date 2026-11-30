@@ -41,7 +41,6 @@ const { command, prompt = true, size = 'md', label = 'Copy command' } = Astro.pr
   .copyblock--lg { padding: 8px 8px 8px 16px; }
   .copyblock--lg .copyblock-code { font-size: 0.889rem; }
   @media (max-width: 540px) {
-    :not(pre) > .copyblock-code { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
     .copyblock--lg .copyblock-code { font-size: 0.75rem; }
   }
   .copyblock-prompt { color: var(--accent); user-select: none; }

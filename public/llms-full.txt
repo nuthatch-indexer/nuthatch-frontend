@@ -476,7 +476,7 @@ one's handback.
 
 https://nuthatch-indexer.com/example/ indexes USDC on Ethereum mainnet from its contract address.
 `init` vendors the ABI and warns that USDC is a proxy whose earlier events need the earlier ABI;
-`nuthatch dev --backfill 300` backfills the last 300 blocks and follows the tip (plain `nuthatch
+`nuthatch dev --detach --wait-rows --backfill 300` backfills the last 300 blocks and follows the tip (plain `nuthatch
 dev` backfills from the deployment block, 20 million blocks for USDC, which wants your own
 archive-capable RPC); every declared event becomes a table (`usdc__transfer`) queryable through
 read-only SQL over HTTP and MCP; the page then chooses between an authored view and a maintained
