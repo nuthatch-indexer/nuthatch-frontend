@@ -136,11 +136,12 @@ live, queryable API. The contract here is WETH, and `init` detects its chain:
 
 ```sh
 mkdir weth-nest && cd weth-nest
-nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --alias weth
-nuthatch dev --backfill 300
+nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
+nuthatch dev --detach --wait-rows --backfill 300
+nuthatch sql "SELECT count(*) FROM weth__transfer"
 ```
 
-`init` writes into the current directory, so start in an empty one rather than `$HOME`. To query from a second terminal, add `--dir weth-nest` to `nuthatch sql`.
+`init` writes into the current directory, so start in an empty one rather than `$HOME`. `sql` runs inside `weth-nest`; from another directory add `--dir weth-nest`. `--detach` runs `dev` in the background and `--wait-rows` returns once the first rows are in.
 
 `--backfill 300` starts 300 blocks behind the tip, so there are rows within seconds. Without it `dev`
 backfills from the contract's deployment block, which for a contract with a long history wants your
