@@ -224,7 +224,7 @@ curl 'http://127.0.0.1:8288/sql?q=SELECT+count(*)+FROM+weth__transfer'
 nuthatch mcp --print-config
 ```
 
-`--detach` runs `dev` in the background and `--wait-rows` returns once the first rows are in; `sql` runs inside `weth-nest`, or add `--dir weth-nest`. `--backfill 300` starts 300 blocks behind the tip; without it
+`--detach` runs `dev` in the background and `--wait-rows` returns once the first rows are in; `sql` runs inside `weth-nest`; from another directory add `--dir weth-nest`. `--backfill 300` starts 300 blocks behind the tip; without it
 `dev` backfills from the deployment block, which for a long-lived contract wants your own
 archive-capable RPC. WETH names its transfer fields `src`, `dst` and `wad`; most ERC-20s use
 `from`, `to` and `value`, and `from` must be double-quoted in SQL. `nuthatch recipe add

@@ -36,8 +36,15 @@ const { command, prompt = true, size = 'md', label = 'Copy command' } = Astro.pr
     overflow-x: auto; white-space: nowrap;
     font-size: 0.75rem; line-height: 1.85; color: var(--text);
     scrollbar-width: thin;
+    /* Edge fades, CSS only: a --bg-code cover scrolls with the text and hides the fade once that end is reached,
+       so a fade shows only on a side that still has text clipped. */
+    background:
+      linear-gradient(to right, var(--bg-code) 30%, transparent) left center / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--bg-code) 30%, transparent) right center / 28px 100% no-repeat local,
+      linear-gradient(to right, var(--border-hi), transparent) left center / 14px 100% no-repeat scroll,
+      linear-gradient(to left, var(--border-hi), transparent) right center / 14px 100% no-repeat scroll;
   }
-  :not(pre) > .copyblock-code { padding: 0; background: none; border-radius: 0; overflow-wrap: normal; }
+  :not(pre) > .copyblock-code { padding: 0; border-radius: 0; overflow-wrap: normal; }
   .copyblock--lg { padding: 8px 8px 8px 16px; }
   .copyblock--lg .copyblock-code { font-size: 0.889rem; }
   @media (max-width: 540px) {
