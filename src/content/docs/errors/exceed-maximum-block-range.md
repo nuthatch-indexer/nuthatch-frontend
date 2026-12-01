@@ -2,7 +2,7 @@
 title: "exceed maximum block range: 10000"
 description: "Block-range limits on eth_getLogs from public RPCs, with the exact messages measured, the manual chunking fix, and what a nest does."
 order: 3
-checked: 5.24.3 (2026-11-28)
+checked: 5.25.0 (2026-12-01)
 ---
 
 ```json

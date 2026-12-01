@@ -2,7 +2,7 @@
 title: Storage & sealing
 description: A hot redb tip store, content-addressed Parquet sealed past finality, unified behind one SQL surface.
 order: 3
-checked: 5.24.3 (2026-11-28)
+checked: 5.25.0 (2026-12-01)
 ---
 
 Nuthatch stores data in two tiers, split at the finality boundary - and glues them behind one SQL
