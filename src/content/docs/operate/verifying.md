@@ -46,7 +46,7 @@ provenance attestation:
 
 ```sh
 gh attestation verify nuthatch-graph-aarch64-apple-darwin.tar.gz --repo nuthatch-org/nuthatch \
-  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.22.0
+  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.25.0
 ```
 
 It exits `0` when the file was built by the release workflow in that repository, at that tag. All

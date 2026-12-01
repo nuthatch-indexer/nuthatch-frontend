@@ -80,8 +80,8 @@ is pushed only once the release has passed every gate the binaries pass, with a 
 attestation on its digest:
 
 ```sh
-gh attestation verify oci://ghcr.io/nuthatch-org/nuthatch:5.22.0 --repo nuthatch-org/nuthatch \
-  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.22.0
+gh attestation verify oci://ghcr.io/nuthatch-org/nuthatch:5.25.0 --repo nuthatch-org/nuthatch \
+  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.25.0
 ```
 
 The image is `linux/amd64`
