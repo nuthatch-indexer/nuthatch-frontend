@@ -1,11 +1,11 @@
 ---
-// The product "screenshot": a faux-OS terminal window replaying the init → dev
+// The product "screenshot": a faux-OS terminal window replaying the init → dev → sql
 // flow. Full transcript is static in the DOM (works with JS disabled). With JS,
 // it types out; the reserved line-height means zero layout shift either way.
 import { transcript, prefix } from '../data/transcript';
-const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
+const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve', out: 'pre-out' } as const;
 ---
-<div class="term" role="img" aria-label="Terminal transcript of nuthatch init followed by nuthatch dev --backfill 300, ending with the API live on 127.0.0.1 port 8288.">
+<div class="term" role="img" aria-label="Terminal transcript of nuthatch init, nuthatch dev --detach --wait-rows --backfill 300 and a SQL count of WETH transfers, with the API live on 127.0.0.1 port 8288.">
   <div class="term-bar">
     <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="term-title">nuthatch - zsh - 92×14</span>
@@ -53,6 +53,7 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
   .tline-pre { flex-shrink: 0; font-weight: 500; }
   .pre-cmd { color: var(--accent); }
   .pre-ok { color: var(--ok); }
+  .pre-out { display: none; }
   .pre-serve { color: var(--ok); }
   .tline-body { color: var(--text); }
   .tline[data-serve] .tline-body { color: var(--text-muted); }
