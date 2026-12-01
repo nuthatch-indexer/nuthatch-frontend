@@ -2,7 +2,7 @@
 title: "MCP server"
 description: "The built-in MCP surface - schema discovery, SQL, entity lookup, and provenance."
 order: 4
-checked: 5.24.3 (2026-11-28)
+checked: 5.25.0 (2026-12-01)
 ---
 
 The protocol reference for the built-in Model Context Protocol server. For the experience - wiring
