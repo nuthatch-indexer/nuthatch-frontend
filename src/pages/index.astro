@@ -228,7 +228,7 @@ const rows: { p: string; c: string[] }[] = [
             {rows.map((r) => (
               <tr>
                 <th scope="row" class="ct-feature">{r.p}</th>
-                {r.c.map((cell, i) => <td class={i === r.c.length - 1 ? 'ct-us' : ''}>{cell}</td>)}
+                {r.c.map((cell, i) => <td class={i === r.c.length - 1 ? 'ct-us' : ''} data-label={cols[i]}>{cell}</td>)}
               </tr>
             ))}
           </tbody>
@@ -383,13 +383,16 @@ const rows: { p: string; c: string[] }[] = [
   .ct-us { background: var(--pale-blue-bg); }
   thead .ct-us { color: var(--accent-ink); font-weight: 600; }
   .compare-foot { margin-top: 1.2rem; font-size: 0.889rem; color: var(--text-muted); max-width: 72ch; }
-  /* Phones: the feature name becomes a label row, so all three products stay in view. */
+  /* Phones: each row stacks as a label line, then one line per product, so a cell is
+     never narrower than its longest word and nothing splits mid-word. */
   @media (max-width: 540px) {
-    .ctable tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+    .ctable thead { display: none; }
+    .ctable tr { display: block; border-bottom: 1px solid var(--border); }
     .ctable tbody tr:last-child { border-bottom: 0; }
-    .ctable th, .ctable td { padding: 0.6rem; border-bottom: 0; hyphens: auto; }
-    .ctable thead th:first-child { display: none; }
-    .ctable tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+    .ctable th, .ctable td { display: block; padding: 0.6rem 0.85rem; border-bottom: 0; }
+    .ctable tbody th { padding-bottom: 0.2rem; }
+    .ctable td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.6rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
+    .ctable td::before { content: attr(data-label); font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
   }
 
   /* TEASER */
