@@ -32,6 +32,74 @@ build's internal schema. The full contract is in the operator guide's
 4.x held the same promise from 4.0.0 to 4.15.2. 5.0.0 broke it twice, both for the WASM layer it
 removed, and that is why it is a major version.
 
+## Upgrading to 5.25
+
+Replace the binary and restart. A 5.24.x store is used as it is, with no storage migration, and no
+NID, registry hash or sealed segment moves.
+
+- **Evidence bundles keep verifying.** A signed `nuthatch evidence make` bundle made with 5.24.3
+  verifies with 5.25.0, with the same rows, `rows_sha256` and `segments_sha256`; only `made_with`
+  differs. A bundle does not record the engine version.
+- **Some statements that used to answer now return a `400`**, because the old answer was wrong.
+  `CAST(1 AS DECIMAL(10,255))` answered `0` and is now
+  `Binder Error: DECIMAL type scale cannot be greater than width`. `COUNT(DISTINCT *)` answered `1`
+  and is now refused. So are `count` with several arguments, a boolean or `NULL` as an `ORDER BY`
+  key, a literal other than a position as a `DISTINCT ON` key, and `f(x) EXPORT_STATE`.
+  `substr` and the `regexp_*` functions refuse arguments that are out of range or that name a
+  missing group. Fix the statement.
+- **Some answers change.** `COUNT(t.*)` counts only the rows where `t` is present, `regr_slope` and
+  `regr_r2` follow DuckDB when there is no spread, `concat_ws` flattens list arguments, and `FROM t`
+  in a branch of a `UNION` reads as `SELECT * FROM t`.
+- **An address-history nest with `NUTHATCH_STATE_RPC` or `NUTHATCH_HISTORY_SOURCE` exported** now
+  ignores the variable and warns, naming it.
+
+5.24 is a long-term-support line, so operators who want only security fixes can stay on it. The
+[release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.0) carry the rest,
+including two known P1 issues: one in the hosted-nest deploy scripts and one in the opt-in Xatu
+history source.
+
+## Upgrading to 5.24
+
+Replace the binary and restart. A 5.23 store is used as it is, with no storage migration, and no
+sealed segment, registry hash or data identity moves for an existing nest. Coming from 5.23, 5.24.0
+changes nothing for an existing nest. One kind of script reads differently: text matching on an
+address-history nest's `NUTHATCH_INCOMPLETE` refusal now finds a hint after the unchanged prefix.
+
+The patches are also replace and restart. Check these when you take them:
+
+- **5.24.2 refuses a nest file that is a symlink.** Replace the link with a regular file.
+- **A nest you set to `block_timestamps = "null"`** is `schema_version = 2`, and an older binary
+  refuses it. The setting is off by default, and an indexed nest is refused if it switches to or from
+  it.
+- **5.24.3 bounds the SQL parser.** Expression and type nesting past the bound, or a stacked second
+  statement, gets a `400`.
+
+5.24.1 is a patch on the long-term-support line that only changes which `cargo-deny` advisories are
+ignored. The release notes for
+[5.24.0](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.0),
+[5.24.1](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.1),
+[5.24.2](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.2) and
+[5.24.3](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.3) carry the rest.
+
+## Upgrading to 5.23
+
+Replace the binary and restart. A 5.22 store is used as it is, with no storage migration, and no
+sealed segment, registry hash or data identity moves. Check these first:
+
+- **An event nest or runtime on a loopback bind behind a reverse proxy** answers `403` on every
+  route, naming the `Host` it saw, until it is started with `--public-host <name>`, once per name the
+  proxy forwards (#3002, #3009). Add the flag to the `dev` or `serve` command before rolling the
+  binary. A client in a container that calls the host's loopback by another name, such as
+  `host.docker.internal`, needs `--local-host <name>`. A client on the same machine, a bind off
+  loopback and the published Docker image need nothing.
+- **A script that reads `nuthatch` exit statuses** now sees a failure exit 3 to 9 by kind rather
+  than 1 (#3003). 0, 1 and 2 mean what they did.
+- **A newly scaffolded nest's NID differs from a 5.22 scaffold of the same contracts.** Its data
+  identity is unchanged, and existing nests keep their NIDs.
+
+Every other nest has nothing to do. The
+[release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.23.0) carry the rest.
+
 ## Upgrading to 5.22
 
 Replace the binary and restart. A 5.21 store is used as it is, with no storage migration, and no
