@@ -36,7 +36,7 @@ no API key required for a verified contract.
 
 ```sh
 mkdir weth-nest && cd weth-nest
-nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --alias weth
+nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
 ```
 
 You now have a nest directory: `nuthatch.toml`, `abis/`, `schema.json`, `semantic.toml`, `views/`,
@@ -57,10 +57,10 @@ WETH is a plain contract with no proxy, so `init` has nothing to warn about and 
 process. It ends by printing `API live on http://127.0.0.1:8288`; try `GET /` and `/metrics` there.
 
 ```sh
-nuthatch dev --backfill 300
+nuthatch dev --detach --wait-rows --backfill 300
 ```
 
-`--backfill 300` starts 300 blocks behind the tip, about an hour of mainnet, so there are rows within
+`--detach` runs it in the background and `--wait-rows` returns once the first rows are in, so the next command has something to read. `--backfill 300` starts 300 blocks behind the tip, about an hour of mainnet, so there are rows within
 seconds. Without the flag `dev` backfills from the contract's deployment block. For WETH that is millions of blocks, a long backfill on free public endpoints and a job for your own RPC. When a from-deployment backfill is long, `init` prints a
 `nuthatch dev --backfill N` line under its `next:` hint and `dev` logs the span at cold start.
 
@@ -105,10 +105,11 @@ it costs more traffic.
 Point-read an entity, run analytical SQL over the hot tip ∪ sealed history, or read a derived view.
 
 ```sh
-nuthatch sql 'SELECT dst, wad FROM weth__transfer ORDER BY block_number DESC LIMIT 5' --dir weth-nest
+nuthatch sql "SELECT count(*) FROM weth__transfer"
+nuthatch sql 'SELECT dst, wad FROM weth__transfer ORDER BY block_number DESC LIMIT 5'
 ```
 
-`--dir weth-nest` points `sql` at the nest you created in step 2. Run from inside `weth-nest` you can drop it, but a second terminal usually starts somewhere else, and there `sql` needs the flag (or a `cd weth-nest` first).
+`sql` runs inside `weth-nest`, the nest you created in step 2. From another terminal or directory, add `--dir weth-nest` (or `cd weth-nest` first).
 
 WETH names its `Transfer` fields `src`, `dst` and `wad`, and every decoded column keeps its ABI name.
 Most ERC-20s name them `from`, `to` and `value`; `from` is a SQL reserved word, so double-quote it
