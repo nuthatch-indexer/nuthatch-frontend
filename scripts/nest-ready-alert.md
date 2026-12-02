@@ -3,7 +3,11 @@
 `nest-ready-alert.mjs` reads the public nest IDs and endpoints directly from
 `src/data/public-nests.ts`. It makes only unauthenticated `GET /ready` requests; it never makes RPC or
 admin calls. `/ready` must return HTTP 200 with a safe-integer `last_block`. An unreachable endpoint,
-other status, or malformed response is bad. A 200 response whose `last_block` has not changed for the
+other status, or malformed response is bad. Address-history nests (`mode: "address_history"`) report `head` instead of
+`last_block`; they are bad when they say `stalled` or list anything under `stalled_backfill`. `irmarket` and
+`rotki-demo` are stopped on purpose and skipped (`EXCLUDED` in the script).
+
+Every completed run ends with one line: time, nests checked, nests with a bad reading, and alerts sent. A 200 response whose `last_block` has not changed for the
 configured window is stalled.
 
 The default stall window is 15 minutes (900 seconds). It is always at least three times the
@@ -55,13 +59,14 @@ ExecStart=/usr/bin/node scripts/nest-ready-alert.mjs
 Description=Check public Nuthatch nest readiness every 15 minutes
 
 [Timer]
-OnBootSec=5min
-OnUnitActiveSec=15min
+OnCalendar=*:0/15
 Persistent=true
 
 [Install]
 WantedBy=timers.target
 ```
+
+A user timer only survives logout and reboot with lingering on (`loginctl enable-linger`).
 
 Keep the environment file private and give it `NUTHATCH_ALERT_WEBHOOK` and optionally
 `NUTHATCH_ALERT_HEARTBEAT_URL`. Enable with `systemctl --user enable --now nuthatch-nest-alert.timer`.

@@ -17,6 +17,8 @@ const STALL_OVERRIDES = new Map(
     'ens-registrar': DEFAULT_STALL_WINDOW_MS,
   }),
 );
+// Stopped on purpose on 5 November; delete an entry if that nest is started again.
+const EXCLUDED = new Set(['irmarket', 'rotki-demo']);
 const TRANSIENT_STATUS = new Set([408, 425, 429]);
 
 export function loadNests(source) {
@@ -24,7 +26,7 @@ export function loadNests(source) {
   for (const match of source.matchAll(/id:\s*'([^']+)'[\s\S]*?endpoint:\s*'([^']+)'/g)) {
     endpoints.set(match[1], match[2]);
   }
-  const nests = [...endpoints].map(([id, endpoint]) => ({
+  const nests = [...endpoints].filter(([id]) => !EXCLUDED.has(id)).map(([id, endpoint]) => ({
     id,
     endpoint,
     stallWindowMs:
@@ -40,7 +42,24 @@ function validHttpUrl(value, name) {
   return url;
 }
 
+// Address-history nests answer with `head` and their own `stalled` verdict instead of `last_block`.
+function addressHistoryHealth(body) {
+  const { head, stalled, stalled_backfill: backfill, poll_interval_secs: seconds } = body;
+  if (!Number.isSafeInteger(head) || typeof stalled !== 'boolean' || !Array.isArray(backfill)) {
+    throw new Error('invalid JSON: address_history needs head, stalled and stalled_backfill');
+  }
+  if (!Number.isSafeInteger(seconds) || seconds <= 0) {
+    throw new Error('invalid JSON: poll_interval_secs must be a positive integer');
+  }
+  // The nest's error strings quote RPC URLs, so they stay out of the alert.
+  const fault = stalled || backfill.length
+    ? `address history stalled at head ${head} (${backfill.length} address backfill(s) failing)`
+    : null;
+  return { block: head, pollIntervalSecs: seconds, ...(fault && { fault }) };
+}
+
 export function extractHealth(body) {
+  if (body?.mode === 'address_history') return addressHistoryHealth(body);
   if (!body || typeof body !== 'object' || !Number.isSafeInteger(body.last_block)) {
     throw new Error('invalid JSON: last_block must be a safe integer');
   }
@@ -133,12 +152,14 @@ export async function checkNest(nest, state, options) {
       }
       observation = { ok: false, reason: `/ready returned HTTP ${response.status}` };
     } else {
-      observation = { ok: true, ...extractHealth(JSON.parse(text)) };
+      const { fault, ...health } = extractHealth(JSON.parse(text));
+      observation = fault ? { ok: false, reason: fault } : { ok: true, ...health };
     }
   } catch (error) {
     observation = { ok: false, reason: `unreachable or invalid /ready response: ${error.message}` };
   }
   const next = updateNest(state, nest, observation, nowMs);
+  let sent = false;
   state.nests[nest.id] = next;
   if (next.lastChange) {
     const message = alertMessage(nest.id, next.lastChange);
@@ -146,6 +167,7 @@ export async function checkNest(nest, state, options) {
       if (!dryRun) {
         if (!webhook) throw new Error('NUTHATCH_ALERT_WEBHOOK is not set');
         await deliverAlert(webhook, test ? `TEST ${message}` : message, fetchImpl);
+        sent = true;
       }
       console.log(`${test ? 'TEST ' : ''}${message}${dryRun ? ' (dry-run; not sent)' : ' (sent)'}`);
     } catch (error) {
@@ -159,7 +181,7 @@ export async function checkNest(nest, state, options) {
       console.error(`${nest.id}: alert delivery failed: ${error.message}`);
     }
   }
-  return { ...observation, notified: Boolean(next.lastChange), message: next.lastChange ? alertMessage(nest.id, next.lastChange) : null };
+  return { ...observation, id: nest.id, bad: next.badReadings > 0, sent, notified: Boolean(next.lastChange), message: next.lastChange ? alertMessage(nest.id, next.lastChange) : null };
 }
 
 export async function run(options) {
@@ -178,6 +200,9 @@ export async function run(options) {
   }
   await saveState(stateFile, state);
   await writeFile(lastRunFile, `${new Date(nowMs).toISOString()}\n`);
+  const bad = results.filter((result) => result.bad).map((result) => result.id);
+  console.log(`${new Date(nowMs).toISOString()} checked=${results.length} bad=${bad.length}`
+    + `${bad.length ? ` (${bad.join(',')})` : ''} alerts_sent=${results.filter((result) => result.sent).length}`);
   if (heartbeatUrl) {
     try {
       const response = await fetchWithTimeout(validHttpUrl(heartbeatUrl, 'Heartbeat URL'), {}, timeoutMs, fetchImpl);

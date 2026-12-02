@@ -19,7 +19,8 @@ function fetchReady(response = { status: 200, body: ready }) {
 test('nest list comes from public-nests.ts and /ready health uses last_block', async () => {
   const source = await readFile(new URL('../src/data/public-nests.ts', import.meta.url), 'utf8');
   const nests = loadNests(source);
-  assert.equal(nests.length, 18);
+  assert.equal(nests.length, 16);
+  assert.equal(nests.some((item) => ['irmarket', 'rotki-demo'].includes(item.id)), false);
   assert.equal(nests.find((item) => item.id === 'base-usdc').endpoint, 'https://nuthatch-indexer.com/nests/base-usdc');
   assert.deepEqual(extractHealth(ready), { block: 100, pollIntervalSecs: 300 });
 });
@@ -157,4 +158,62 @@ test('--test sends a TEST message without any nest transition', async () => {
   });
   assert.equal(delivered.length, 1);
   assert.match(delivered[0].content, /^TEST /);
+});
+
+// Shapes read from the public nests on 2 December 2026 (nuthatch 5.17.0).
+const history = {
+  mode: 'address_history', ready: true, head: 49578602, poll_interval_secs: 60, stalled: false, stalled_backfill: [],
+};
+
+async function capture(options) {
+  const lines = [];
+  const original = console.log;
+  console.log = (line) => lines.push(line);
+  try {
+    await run(options);
+  } finally {
+    console.log = original;
+  }
+  return lines;
+}
+
+async function temporaryFiles() {
+  const directory = await mkdtemp(path.join(tmpdir(), 'nest-ready-alert-'));
+  return { stateFile: path.join(directory, 'state.json'), lastRunFile: path.join(directory, 'last-run') };
+}
+
+test('a healthy address-history nest is read from head', () => {
+  assert.deepEqual(extractHealth(history), { block: 49578602, pollIntervalSecs: 60 });
+  assert.throws(() => extractHealth({ ...history, head: null }), /address_history/);
+  assert.throws(() => extractHealth({ ...history, stalled: undefined }), /address_history/);
+});
+
+test('a stalled or failing address-history nest alerts without quoting its RPC error', async () => {
+  const failing = [{ address: '0x1', error: 'at https://rpc.example/secret: HTTP 401' }];
+  for (const body of [{ ...history, stalled: true, stalled_backfill: failing }, { ...history, stalled: true }, { ...history, stalled_backfill: failing }]) {
+    const options = { ...await temporaryFiles(), nests: [nest], dryRun: true, fetchImpl: fetchReady({ status: 200, body }) };
+    await capture({ ...options, nowMs: 0 });
+    const lines = await capture({ ...options, nowMs: 1_000 });
+    assert.match(lines[0], /fixture: address history stalled at head 49578602/);
+    assert.doesNotMatch(lines.join('\n'), /rpc\.example/);
+  }
+});
+
+test('every run ends with one summary line, including a quiet one', async () => {
+  const options = { ...await temporaryFiles(), nests: [nest], webhook: 'https://discord.example/webhook', fetchImpl: fetchReady() };
+  assert.deepEqual(await capture({ ...options, nowMs: 0 }), ['1970-01-01T00:00:00.000Z checked=1 bad=0 alerts_sent=0']);
+});
+
+test('the summary counts bad nests and only the alerts actually delivered', async () => {
+  const down = fetchReady({ status: 503, body: {} });
+  for (const [status, sent] of [[204, 1], [500, 0]]) {
+    const fetchImpl = async (url, request) => (request.method === 'POST' ? { ok: status === 204, status } : down(url, request));
+    const options = { ...await temporaryFiles(), nests: [nest], webhook: 'https://discord.example/webhook', fetchImpl };
+    assert.deepEqual(await capture({ ...options, nowMs: 0 }), ['1970-01-01T00:00:00.000Z checked=1 bad=1 (fixture) alerts_sent=0']);
+    const original = console.error;
+    console.error = () => {};
+    const lines = await capture({ ...options, nowMs: 1_000 });
+    console.error = original;
+    assert.equal(lines.at(-1), `1970-01-01T00:00:01.000Z checked=1 bad=1 (fixture) alerts_sent=${sent}`);
+  }
 });
