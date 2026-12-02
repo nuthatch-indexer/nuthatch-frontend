@@ -17,6 +17,8 @@ const base = nestParam.startsWith("/") ? nestParam : "/nests/" + nestParam;
 const nestName = base.split("/").pop();
 const absBase = new URL(base, location.href).href;
 const qi = (id) => '"' + id.replace(/"/g, '""') + '"';
+// only integers wider than 64 bits (word16/word32 storage) get a *_dec column
+const numCol = (cols, name) => qi(cols.some((c) => c.name === name && /^word/.test(c.storage)) ? name + "_dec" : name);
 
 // ---- theme
 const root = document.documentElement;
@@ -66,7 +68,7 @@ function ago(ts) {
 // ---- config: configs/<name>.json overrides what is inferred from /tables
 async function loadConfig() {
   try {
-    const r = await fetch("configs/" + encodeURIComponent(nestName) + ".json");
+    const r = await fetch("/showcase/configs/" + encodeURIComponent(nestName) + ".json");
     if (r.ok) return await r.json();
   } catch {}
   return {};
@@ -91,7 +93,7 @@ function infer(cfg, tables) {
 }
 
 function defaults(cfg, ev, tables) {
-  const T = qi(ev.table), amountDec = ev.amount && qi(ev.amount + "_dec");
+  const T = qi(ev.table), amountDec = ev.amount && numCol(ev.userCols, ev.amount);
   const out = Object.assign({}, cfg);
   out.title = cfg.title || nestName;
   out.tagline = cfg.tagline || "A live, queryable index of this nest's contracts.";
@@ -251,7 +253,7 @@ async function renderCharts(ev) {
   $("#activity-sub").textContent = `${ev.table} events per hour (UTC)`;
   barChart($("#chart-activity"), act.rows.map((r) => ({ t: r.t.replace("T", " ").replace(":00:00Z", ":00 UTC"), x: r.t.slice(11, 13) + "h", v: Number(r.n) })), "Events per hour");
   if (!ev.from) { $("#chart-top").textContent = "No address column in this table."; return; }
-  const dec = ev.amount ? qi(ev.amount + "_dec") : null;
+  const dec = ev.amount ? numCol(ev.userCols, ev.amount) : null;
   const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`);
   $("#top-sub").textContent = dec ? `by total ${ev.symbol || "amount"} sent` : "by number of events";
   hbars($("#chart-top"), top.rows.map((r) => {
@@ -266,7 +268,7 @@ async function renderEvents(ev) {
   const cols = ["block_number"].concat(ev.hasTs ? ["block_timestamp"] : []).concat(ev.userCols.map((c) => c.name), ["tx_hash"]);
   const sel = cols.map((c) => {
     const uc = ev.userCols.find((u) => u.name === c);
-    return uc && /^u?int/.test(uc.sol_type) ? qi(c + "_dec") + " AS " + qi(c) : qi(c);
+    return uc && /^u?int/.test(uc.sol_type) ? numCol(ev.userCols, c) + " AS " + qi(c) : qi(c);
   });
   const res = await sql(`SELECT ${sel.join(", ")} FROM ${qi(ev.table)} ORDER BY block_number DESC, log_index DESC LIMIT 15`);
   const fmt = { block_number: { num: true, fn: (v) => fmtInt(v) }, block_timestamp: { fn: (v) => ago(v) }, tx_hash: { fn: shortHex } };
