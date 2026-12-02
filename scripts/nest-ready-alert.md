@@ -8,7 +8,12 @@ other status, or malformed response is bad. Address-history nests (`mode: "addre
 `rotki-demo` are stopped on purpose and skipped (`EXCLUDED` in the script).
 
 Every completed run ends with one line: time, nests checked, nests with a bad reading, and alerts sent. A 200 response whose `last_block` has not changed for the
-configured window is stalled.
+configured window is stalled only when `last_block` is behind the `/ready` response's `tip`. An unchanged
+`last_block` at the tip is a quiet chain unless the runtime explicitly reports `stalled: true` or
+`wedged: true`; those signals still alert after two readings. If `tip` is absent, the checker retains the
+previous `last_block`-only behaviour. A frozen upstream RPC that leaves both values equal and unchanged
+while the runtime reports no fault remains a blind spot; `/ready` alone cannot distinguish it from a quiet
+chain.
 
 The default stall window is 15 minutes (900 seconds). It is always at least three times the
 `freshness.poll_interval_secs` reported by that nest. Set `NUTHATCH_STALL_WINDOW_MS` to change the default,

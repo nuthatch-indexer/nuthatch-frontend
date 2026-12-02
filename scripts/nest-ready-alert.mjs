@@ -63,11 +63,20 @@ export function extractHealth(body) {
   if (!body || typeof body !== 'object' || !Number.isSafeInteger(body.last_block)) {
     throw new Error('invalid JSON: last_block must be a safe integer');
   }
+  if (body.tip !== undefined && !Number.isSafeInteger(body.tip)) {
+    throw new Error('invalid JSON: tip must be a safe integer');
+  }
   const seconds = body.freshness?.poll_interval_secs;
   if (seconds !== undefined && (!Number.isSafeInteger(seconds) || seconds <= 0)) {
     throw new Error('invalid JSON: freshness.poll_interval_secs must be a positive integer');
   }
-  return { block: body.last_block, pollIntervalSecs: seconds ?? null };
+  const faults = ['stalled', 'wedged'].filter((name) => body[name] === true);
+  return {
+    block: body.last_block,
+    ...(body.tip !== undefined && { tip: body.tip }),
+    pollIntervalSecs: seconds ?? null,
+    ...(faults.length && { fault: `runtime reported ${faults.join('=true, ')}=true at block ${body.last_block}` }),
+  };
 }
 
 export function updateNest(state, nest, observation, nowMs) {
@@ -88,7 +97,10 @@ export function updateNest(state, nest, observation, nowMs) {
       next.unchangedSince = previous.unchangedSince ?? nowMs;
     }
     const windowMs = Math.max(nest.stallWindowMs, 3 * (observation.pollIntervalSecs ?? 0) * 1000);
-    const stalled = nowMs - next.unchangedSince >= windowMs;
+    // A quiet chain produces no new blocks. Only falling behind its head is a stall.
+    // Without a reported tip, retain the conservative last_block-only behaviour.
+    const behindTip = observation.tip === undefined || observation.block < observation.tip;
+    const stalled = behindTip && nowMs - next.unchangedSince >= windowMs;
     next.badReadings = stalled ? (previous.badReadings ?? 0) + 1 : 0;
     next.badReason = stalled ? `stalled: /ready is 200 but last_block stayed at ${observation.block} for ${Math.round(windowMs / 1000)} seconds` : null;
   } else {
