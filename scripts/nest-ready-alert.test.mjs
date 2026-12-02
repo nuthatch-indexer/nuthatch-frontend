@@ -70,6 +70,18 @@ test('an unchanged block at a moving-chain head is quiet, not stalled', () => {
   assert.equal(next.lastChange, null);
 });
 
+test('an unchanged block without tip retains the last_block-only stall fallback', () => {
+  const state = { nests: {} };
+  const withoutTip = { ok: true, block: 100, pollIntervalSecs: 300 };
+  let next = updateNest(state, nest, withoutTip, 0);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, withoutTip, 900_000);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, withoutTip, 901_000);
+  assert.equal(next.lastChange.kind, 'bad');
+  assert.match(next.lastChange.reason, /stalled: \/ready is 200/);
+});
+
 test('an unchanged block behind the chain head still stalls', () => {
   const state = { nests: {} };
   const behind = { ok: true, block: 100, tip: 101, pollIntervalSecs: 300 };
@@ -80,6 +92,14 @@ test('an unchanged block behind the chain head still stalls', () => {
   next = updateNest(state, nest, behind, 901_000);
   assert.equal(next.lastChange.kind, 'bad');
   assert.match(next.lastChange.reason, /stalled: \/ready is 200/);
+});
+
+test('a runtime-reported stall at the chain head alerts immediately', async () => {
+  const body = { ...ready, tip: 100, stalled: true };
+  const options = { ...await temporaryFiles(), nests: [nest], dryRun: true, fetchImpl: fetchReady({ status: 200, body }) };
+  await capture({ ...options, nowMs: 0 });
+  const lines = await capture({ ...options, nowMs: 1_000 });
+  assert.match(lines[0], /fixture: runtime reported stalled=true at block 100/);
 });
 
 test('a larger configured per-nest window is respected', () => {
