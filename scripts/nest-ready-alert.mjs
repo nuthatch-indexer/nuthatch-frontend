@@ -21,6 +21,8 @@ const STALL_OVERRIDES = new Map(
 const EXCLUDED = new Set([
   'irmarket', 'rotki-demo', 'gmechain-exchange', 'arc-usdc', 'base-usdc', 'gooddollar-xdc',
   'ens-registrar', 'pharos-eth', 'beefy-hyperevm', 'poh-registry', 'base-history',
+  // The same nest under its site id and its other name, alter-gnosis.
+  'gnosis-history', 'alter-gnosis',
 ]);
 const TRANSIENT_STATUS = new Set([408, 425, 429]);
 

@@ -27,17 +27,6 @@ export const publicNests: PublicNest[] = [
       "curl 'https://nuthatch-indexer.com/nests/bounty-nest/sql?q=SELECT%20*%20FROM%20open_bounties'",
   },
   {
-    id: 'gnosis-history',
-    name: 'RealT wallet on Gnosis',
-    chain: 'gnosis',
-    for: { label: 'VISIALIS/alter', href: 'https://github.com/VISIALIS/alter/issues/168' },
-    summary:
-      'Every token transfer of one RealT wallet, about 525,000 of them, in the Etherscan-shaped tokentx. The wallet is a contract, so its plain transactions are refused rather than guessed.',
-    endpoint: 'https://nuthatch-indexer.com/nests/gnosis-history',
-    example:
-      "curl 'https://nuthatch-indexer.com/nests/gnosis-history/api?module=account&action=tokentx&address=0x10497611ee6524d75fc45e3739f472f83e282ad5&startblock=32100000&endblock=48900000&page=1&offset=10'",
-  },
-  {
     id: 'sablier-xdc',
     name: 'Sablier on XDC',
     chain: 'xdc',
