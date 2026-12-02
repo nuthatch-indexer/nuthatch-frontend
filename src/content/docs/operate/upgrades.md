@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.1 (2026-12-01)
+checked: 5.25.2 (2026-12-02)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -97,6 +97,34 @@ What to know:
 - **MCP `init_nest` no longer saves `rpc`.** Pass `rpc` to `start_indexing` as well.
 
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.1) carry the rest.
+
+### 5.25.2
+
+Replace the binary and restart. A 5.25.1 store is used as it is. This is a patch with two first-run
+fixes, and the upgrade commands are the ones under 5.25.1. Coming from an earlier release, read the
+notes above as well.
+
+What to know:
+
+- **A failed `init` leaves no `abis/` behind** (#3251, #3252). `init` now creates the nest's `abis/`
+  directory only after every contract and ABI has resolved, so a refused RPC key or an unreadable
+  `--abi` file stops it before anything is written. A directory left by an earlier failed run is not
+  removed for you.
+- **If you generated a public nest with `new-nest.sh` before this release, add this line to its env
+  file and restart the nest** (#3219, #3253). The script now writes it, but does not rewrite env files
+  you already have. `/mcp` calls routes in process, past the proxy, so the list is set on the nest:
+
+  ```sh
+  NUTHATCH_MCP_TOOLS=status,schema,tables,table,sql,explain
+  ```
+- **Evidence bundles.** The Burrmill pin is unchanged from 5.25.1 (v0.5.3). Two bundles, one unsigned
+  and one signed, made by the published 5.25.1 macOS arm64 binary over a sealed segment of a local
+  test chain both reproduce under 5.25.2 built from the release branch. Other platforms and a live
+  mainnet nest were not tried.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.2) carry the rest,
+including two known P1 issues: one in the hosted-nest deploy scripts (#3221) and one in the opt-in
+Xatu history source (#3102).
 
 ## Upgrading to 5.24
 

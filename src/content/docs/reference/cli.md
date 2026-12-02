@@ -2,7 +2,7 @@
 title: "CLI guide"
 description: "The everyday Nuthatch commands, with the generated full reference linked below."
 order: 1
-checked: 5.25.1 (2026-12-01)
+checked: 5.25.2 (2026-12-02)
 ---
 
 The whole product is meant to be two commands - `init` and `dev` - and everything else serves them.

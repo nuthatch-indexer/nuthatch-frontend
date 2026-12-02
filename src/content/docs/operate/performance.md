@@ -2,7 +2,7 @@
 title: "Performance"
 description: What has been measured, what has not, and the three things that actually decide your backfill's wall clock.
 order: 12
-checked: 5.25.1 (2026-12-01)
+checked: 5.25.2 (2026-12-02)
 ---
 
 ## The number
