@@ -2,7 +2,7 @@
 title: "Security"
 description: The advisories you need to know about, what the guards actually stop, and what to decide before you expose /sql.
 order: 4
-checked: 5.25.0 (2026-12-01)
+checked: 5.25.1 (2026-12-01)
 ---
 
 ## Upgrade first
