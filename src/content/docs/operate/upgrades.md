@@ -52,11 +52,51 @@ NID, registry hash or sealed segment moves.
   in a branch of a `UNION` reads as `SELECT * FROM t`.
 - **An address-history nest with `NUTHATCH_STATE_RPC` or `NUTHATCH_HISTORY_SOURCE` exported** now
   ignores the variable and warns, naming it.
+- **`nuthatch sql --url` and `diff` work from a directory that is not a nest** (#3234). `sql --url
+  http://127.0.0.1:8288 "..."` used to stop with `no nest in .`. It now tries `--url` first, and
+  reports `no_nest` (exit 3) only when nothing answers. The default `--url` counts too, so any
+  instance on `:8288` answers from an unrelated directory; pass another `--url` to avoid that.
+- **`npx nuthatch-indexer` refuses to run a binary it cannot verify** (#3238). If the package's
+  `checksums.json` is missing or unreadable, or has no valid SHA-256 for your platform, the launcher
+  stops and asks you to reinstall. It downloads nothing in that case.
 
 5.24 is a long-term-support line, so operators who want only security fixes can stay on it. The
 [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.0) carry the rest,
 including two known P1 issues: one in the hosted-nest deploy scripts and one in the opt-in Xatu
 history source.
+
+### 5.25.1
+
+Replace the binary and restart. A 5.25.0 store is used as it is, with no storage migration, and no
+NID, registry hash or sealed segment moves. Coming from 5.24.x, take 5.25.1 rather than 5.25.0 and
+read the 5.25 notes above as well. The upgrade commands are the install ones, and each takes the
+latest release:
+
+```sh
+curl -fsSL https://nuthatch-indexer.com/install.sh | sh
+npx -y nuthatch-indexer --version
+```
+
+The first replaces the binary in `~/.local/bin`. The second is for the npm launcher and prints the
+version it ran. [Install](/docs/start/install/) has the attestation check for a download by hand.
+
+What to know:
+
+- **If you ran `nuthatch init` on 5.25.0 with a keyed `NUTHATCH_RPC`, look at `nuthatch.toml`.**
+  5.25.0 copied that URL, key included, into `rpc_urls`, and the generated `.gitignore` does not
+  list the file (#3248). 5.25.1 does not rewrite an existing file, so the URL stays until you remove
+  it, and removing it does not remove it from git history. Rotate the key if the file was committed,
+  shared or pushed.
+- **`init` no longer writes a URL that came from `NUTHATCH_RPC`** (#3249). The file gets
+  `rpc_urls = []` and `init` says the URL was left in the environment. `dev` and `start` read
+  `NUTHATCH_RPC` on every run, so keep it set. A URL passed with `--rpc` is still written, and
+  `init` now warns when it looks like it carries a credential.
+- **`init` exits with code 8 on an HTTP 401 or 403** from the endpoint you supplied, and creates no
+  nest. It used to print the refusal and exit 0, so a script that ran `init` and carried on needs to
+  handle the failure.
+- **MCP `init_nest` no longer saves `rpc`.** Pass `rpc` to `start_indexing` as well.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.1) carry the rest.
 
 ## Upgrading to 5.24
 
