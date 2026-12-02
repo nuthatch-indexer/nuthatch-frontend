@@ -26,31 +26,45 @@ import Layout from '../layouts/Layout.astro';
 
       <h2>The hosted demo MCP endpoint</h2>
       <p>
-        The Claude plugin directory edition talks to a public, read-only demo nest at
-        <a href="https://arc.nuthatch-indexer.com/mcp">https://arc.nuthatch-indexer.com/mcp</a>
-        (USDC on Arc testnet). A request there sends the MCP call — the tool name and its
-        arguments, including any SQL — over HTTPS, together with ordinary HTTP headers. The nest
-        has to receive that call in order to answer it. The data on the nest is public demo data,
-        not yours.
+        The Claude plugin directory edition is moving to a public, read-only demo nest at
+        <a href="https://nuthatch-indexer.com/nests/sablier-xdc/mcp">https://nuthatch-indexer.com/nests/sablier-xdc/mcp</a>
+        (Sablier's contracts on XDC). A request there sends the MCP call — the tool name and its
+        arguments, including any SQL — over HTTPS, together with ordinary HTTP headers. Vercel
+        receives it first and relays it to our host, and keeps its own request logs, which we do
+        not control. The nest has to receive the call in order to answer it. The data on the nest
+        is public demo data, not yours.
       </p>
       <p>
-        The reverse proxy in front of the nest writes an access log in nginx's combined format,
-        tagged <code>nuthatch_public</code>, to the host's journal. That log holds the caller's IP
-        address, the request line (method, path, and any query string), the status code, and the
+        The nginx proxy in front of the nest writes an access log in the combined format, tagged
+        <code>nuthatch_public_sablier_xdc</code>, to the host's journal. That log holds the
+        caller's IP address (yours, as Vercel passes it on), the time, the request line (method,
+        path, and any query string), the status code, the response size, and the
         <code>Referer</code> and <code>User-Agent</code> headers. It does not include the POST
         body, so the JSON of a <code>POST /mcp</code> tool call is not in the access log. A GET
         with a query string can include a SQL statement (for example
         <code>GET /sql?q=...</code>).
       </p>
       <p>
-        Caddy, which terminates TLS for this name, is configured without an access log for the
-        site. The nest process is not started with <code>--audit-log</code>, so it does not keep
-        a call audit log of statements or MCP arguments.
+        There are also error logs. When a caller exceeds the rate limit, nginx writes a warning
+        with the caller's IP address and the request line, query string included. Caddy, which
+        terminates TLS on the host, has no access log for this name, but when it cannot get an
+        answer from the proxy it writes an error with the request line and the request headers,
+        including those that carry your address. The nest process is not started with
+        <code>--audit-log</code>, so it keeps no call audit log of statements or MCP arguments.
       </p>
       <p>
         The journal is capped at 1&nbsp;GB on that host, with no fixed time retention configured.
-        The same records are also forwarded to the host syslog, which is rotated weekly and kept
-        for four rotations.
+        The same records are also forwarded to the host syslog, which is rotated weekly, or sooner
+        once a file passes 200&nbsp;MB, and kept for four rotations.
+      </p>
+
+      <h2>Older copies of the plugin</h2>
+      <p>
+        Copies installed before the move call
+        <code>https://arc.nuthatch-indexer.com/mcp</code> until they are updated. The nest behind
+        that name is no longer hosted, so those calls fail with a 502. They still reach our host:
+        Caddy writes an error to the same journal and syslog with the caller's IP address, the
+        request line, query string included, and the request headers. The POST body is not in it.
       </p>
 
       <h2>Local Nuthatch</h2>
