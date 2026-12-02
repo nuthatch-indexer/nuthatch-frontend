@@ -19,11 +19,19 @@ function fetchReady(response = { status: 200, body: ready }) {
 test('nest list comes from public-nests.ts and /ready health uses last_block', async () => {
   const source = await readFile(new URL('../src/data/public-nests.ts', import.meta.url), 'utf8');
   const nests = loadNests(source);
-  assert.equal(nests.length, 8);
-  assert.equal(nests.some((item) => ['irmarket', 'rotki-demo'].includes(item.id)), false);
+  assert.equal(nests.length, 6);
+  assert.equal(nests.some((item) => ['irmarket', 'rotki-demo', 'gmechain-exchange', 'arc-usdc', 'base-usdc', 'gooddollar-xdc', 'ens-registrar', 'pharos-eth', 'beefy-hyperevm', 'poh-registry', 'base-history'].includes(item.id)), false);
   assert.equal(nests.find((item) => item.id === 'sablier-xdc').endpoint, 'https://nuthatch-indexer.com/nests/sablier-xdc');
   assert.deepEqual(extractHealth(ready), { block: 100, pollIntervalSecs: 300 });
   assert.deepEqual(extractHealth({ ...ready, tip: 100 }), { block: 100, tip: 100, pollIntervalSecs: 300 });
+});
+
+test('nests stopped on purpose are skipped even if the list still names them', () => {
+  const stopped = ['base-history', 'gnosis-history', 'alter-gnosis'];
+  const source = [...stopped, 'fixture']
+    .map((id) => `{ id: '${id}', endpoint: 'http://${id}.test' },`)
+    .join('\n');
+  assert.deepEqual(loadNests(source).map((item) => item.id), ['fixture']);
 });
 
 test('one bad reading is quiet; the second alerts once, and recovery alerts once', () => {

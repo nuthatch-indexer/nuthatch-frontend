@@ -4,8 +4,8 @@
 `src/data/public-nests.ts`. It makes only unauthenticated `GET /ready` requests; it never makes RPC or
 admin calls. `/ready` must return HTTP 200 with a safe-integer `last_block`. An unreachable endpoint,
 other status, or malformed response is bad. Address-history nests (`mode: "address_history"`) report `head` instead of
-`last_block`; they are bad when they say `stalled` or list anything under `stalled_backfill`. `irmarket` and
-`rotki-demo` are stopped on purpose and skipped (`EXCLUDED` in the script).
+`last_block`; they are bad when they say `stalled` or list anything under `stalled_backfill`. Nests stopped on
+purpose are skipped (`EXCLUDED` in the script).
 
 Every completed run ends with one line: time, nests checked, nests with a bad reading, and alerts sent. A 200 response whose `last_block` has not changed for the
 configured window is stalled only when `last_block` is behind the `/ready` response's `tip`. An unchanged
