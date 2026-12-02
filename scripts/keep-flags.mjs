@@ -10,11 +10,19 @@ const PARTS = /<(script|style|pre|svg|textarea|title)\b(?:"[^"]*"|'[^']*'|[^'">]
 const FLAG = /(?<![\w-])--[A-Za-z][A-Za-z0-9-]*/g;
 const wrap = (s) => `<span class="nw">${s}</span>`;
 
+// Highlighted blocks wrap on a phone, so they get the same spans, and a break after a slash or comma.
+const keepPre = (block) => block.replace(/(<[^>]*>)|[^<\s]+/g, (word, tag) =>
+  tag ?? word.split(/([/,]+)/).map((s, i, all) => {
+    if (i % 2) return all[i + 1] ? `${s}<wbr>` : s;
+    return s.includes('-') && s.replace(/&#?\w+;/g, '_').length <= MAX ? wrap(s) : s.replace(FLAG, wrap);
+  }).join(''));
+
 export function keepFlags(html) {
   let code = 0;
   return html.replace(PARTS, (part) => {
     if (/^<code\b/.test(part)) code++;
     else if (part === '</code>') code--;
+    if (/^<pre\b[^>]*\bastro-code\b/.test(part)) return keepPre(part);
     if (part.startsWith('<')) return part;
     if (!code) return part.replace(FLAG, wrap);
     return part.replace(/\S+/g, (word) =>

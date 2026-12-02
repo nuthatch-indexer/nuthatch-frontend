@@ -23,3 +23,9 @@ test('attributes, pre blocks, scripts and comments are left alone', () => {
   const html = '<button data-copy="x --chain <y>">a</button><pre><code>--chain</code></pre><script>i--;"--a"</script><!-- --b -->';
   assert.equal(keepFlags(html), html);
 });
+
+test('highlighted blocks keep hyphenated words whole and may break after a slash', () => {
+  const out = keepFlags('<pre class="astro-code" style="a:b"><code><span style="c:d">curl --dry-run https://nuthatch-indexer.com/x</span></code></pre>');
+  assert.equal(out, '<pre class="astro-code" style="a:b"><code><span style="c:d">curl <span class="nw">--dry-run</span> https:/' +
+    '/<wbr><span class="nw">nuthatch-indexer.com</span>/<wbr>x</span></code></pre>');
+});
