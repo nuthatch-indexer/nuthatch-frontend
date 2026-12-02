@@ -115,3 +115,46 @@ test('delivery failure leaves the alert pending', async () => {
   assert.equal(state.nests.fixture.notified, false);
   assert.equal(state.nests.fixture.badReadings, 2);
 });
+
+test('failed recovery delivery is retried on the next healthy run', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'nest-ready-alert-'));
+  const options = {
+    stateFile: path.join(directory, 'state.json'), lastRunFile: path.join(directory, 'last-run'),
+    nests: [nest], dryRun: false, webhook: 'https://discord.example/webhook',
+    fetchImpl: fetchReady({ status: 503, body: {} }), nowMs: 0,
+  };
+  const delivered = [];
+  const failRecovery = async (_url, request) => {
+    if (request.method === 'POST') delivered.push(JSON.parse(request.body).content);
+    return { ok: false, status: 500 };
+  };
+  const deliverBad = async (url, request) => request.method === 'POST'
+    ? { ok: true, status: 204 }
+    : fetchReady({ status: 503, body: {} })(url, request);
+  await run(options);
+  await run({ ...options, fetchImpl: deliverBad, nowMs: 1_000 });
+  const healthyButUndeliverable = async (url, request) => request.method === 'POST'
+    ? failRecovery(url, request)
+    : fetchReady({ status: 200, body: { ...ready, last_block: 101 } })(url, request);
+  await run({ ...options, fetchImpl: healthyButUndeliverable, nowMs: 2_000 });
+  assert.equal(JSON.parse(await readFile(options.stateFile, 'utf8')).nests.fixture.notified, true);
+  await run({ ...options, dryRun: false, webhook: 'https://discord.example/webhook', fetchImpl: failRecovery, nowMs: 4_000 });
+  assert.equal(delivered.length, 2);
+  assert.match(delivered[0], /recovered/);
+  assert.match(delivered[1], /recovered/);
+});
+
+test('--test sends a TEST message without any nest transition', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'nest-ready-alert-'));
+  const delivered = [];
+  const fetchImpl = async (_url, request) => {
+    if (request.method === 'POST') delivered.push(JSON.parse(request.body));
+    return { ok: true, status: 204, text: async () => JSON.stringify(ready) };
+  };
+  await run({
+    stateFile: path.join(directory, 'state.json'), lastRunFile: path.join(directory, 'last-run'),
+    nests: [nest], test: true, webhook: 'https://discord.example/webhook', fetchImpl, nowMs: 0,
+  });
+  assert.equal(delivered.length, 1);
+  assert.match(delivered[0].content, /^TEST /);
+});

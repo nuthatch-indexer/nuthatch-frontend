@@ -149,8 +149,13 @@ export async function checkNest(nest, state, options) {
       }
       console.log(`${test ? 'TEST ' : ''}${message}${dryRun ? ' (dry-run; not sent)' : ' (sent)'}`);
     } catch (error) {
-      // Keep notified false and pending delivery for the next run.
-      state.nests[nest.id] = { ...next, notified: false, lastChange: next.lastChange };
+      // A failed bad alert remains unacknowledged; a failed recovery remains
+      // acknowledged-bad so the next healthy run retries the recovery.
+      state.nests[nest.id] = {
+        ...next,
+        notified: next.lastChange.kind === 'recovered',
+        lastChange: next.lastChange,
+      };
       console.error(`${nest.id}: alert delivery failed: ${error.message}`);
     }
   }
@@ -163,6 +168,11 @@ export async function run(options) {
     timeoutMs = 15_000 } = options;
   const state = await readState(stateFile);
   const results = [];
+  if (test && !dryRun) {
+    if (!webhook) throw new Error('NUTHATCH_ALERT_WEBHOOK is not set');
+    await deliverAlert(webhook, 'TEST Nuthatch public-nest readiness checker', fetchImpl);
+    console.log('TEST Nuthatch public-nest readiness checker (sent)');
+  }
   for (const nest of nests) {
     results.push(await checkNest(nest, state, { fetchImpl, nowMs, timeoutMs, dryRun, test, webhook }));
   }

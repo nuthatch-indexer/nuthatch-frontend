@@ -20,7 +20,7 @@ node scripts/nest-ready-alert.mjs --dry-run
 # Normal scheduled operation (the variable's value must stay out of files and logs).
 NUTHATCH_ALERT_WEBHOOK=... node scripts/nest-ready-alert.mjs
 
-# Deliver one transition prefixed TEST, if a transition is due; otherwise only run checks.
+# Deliver an unconditional message prefixed TEST, then run the normal checks.
 NUTHATCH_ALERT_WEBHOOK=... node scripts/nest-ready-alert.mjs --test
 
 npm test
