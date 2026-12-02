@@ -23,6 +23,7 @@ test('nest list comes from public-nests.ts and /ready health uses last_block', a
   assert.equal(nests.some((item) => ['irmarket', 'rotki-demo'].includes(item.id)), false);
   assert.equal(nests.find((item) => item.id === 'base-usdc').endpoint, 'https://nuthatch-indexer.com/nests/base-usdc');
   assert.deepEqual(extractHealth(ready), { block: 100, pollIntervalSecs: 300 });
+  assert.deepEqual(extractHealth({ ...ready, tip: 100 }), { block: 100, tip: 100, pollIntervalSecs: 300 });
 });
 
 test('one bad reading is quiet; the second alerts once, and recovery alerts once', () => {
@@ -43,15 +44,40 @@ test('one bad reading is quiet; the second alerts once, and recovery alerts once
   assert.equal(next.lastChange, null);
 });
 
-test('200 response with an unchanged block stalls only after three poll intervals and two readings', () => {
+test('200 response with an unchanged block behind tip stalls only after three poll intervals and two readings', () => {
   const state = { nests: {} };
-  let next = updateNest(state, nest, { ok: true, block: 100, pollIntervalSecs: 300 }, 0);
+  let next = updateNest(state, nest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 300 }, 0);
   assert.equal(next.lastChange, null);
   state.nests.fixture = next;
-  next = updateNest(state, nest, { ok: true, block: 100, pollIntervalSecs: 300 }, 900_000);
+  next = updateNest(state, nest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 300 }, 900_000);
   assert.equal(next.lastChange, null);
   state.nests.fixture = next;
-  next = updateNest(state, nest, { ok: true, block: 100, pollIntervalSecs: 300 }, 901_000);
+  next = updateNest(state, nest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 300 }, 901_000);
+  assert.equal(next.lastChange.kind, 'bad');
+  assert.match(next.lastChange.reason, /stalled: \/ready is 200/);
+});
+
+test('an unchanged block at a moving-chain head is quiet, not stalled', () => {
+  const state = { nests: {} };
+  const quiet = { ok: true, block: 100, tip: 100, pollIntervalSecs: 300 };
+  let next = updateNest(state, nest, quiet, 0);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, quiet, 900_000);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, quiet, 901_000);
+  assert.equal(next.badReadings, 0);
+  assert.equal(next.badReason, null);
+  assert.equal(next.lastChange, null);
+});
+
+test('an unchanged block behind the chain head still stalls', () => {
+  const state = { nests: {} };
+  const behind = { ok: true, block: 100, tip: 101, pollIntervalSecs: 300 };
+  let next = updateNest(state, nest, behind, 0);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, behind, 900_000);
+  state.nests.fixture = next;
+  next = updateNest(state, nest, behind, 901_000);
   assert.equal(next.lastChange.kind, 'bad');
   assert.match(next.lastChange.reason, /stalled: \/ready is 200/);
 });
@@ -59,15 +85,15 @@ test('200 response with an unchanged block stalls only after three poll interval
 test('a larger configured per-nest window is respected', () => {
   const wideNest = { ...nest, stallWindowMs: 1_000_000 };
   const state = { nests: {} };
-  let next = updateNest(state, wideNest, { ok: true, block: 100, pollIntervalSecs: 60 }, 0);
+  let next = updateNest(state, wideNest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 60 }, 0);
   state.nests.fixture = next;
-  next = updateNest(state, wideNest, { ok: true, block: 100, pollIntervalSecs: 60 }, 900_001);
+  next = updateNest(state, wideNest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 60 }, 900_001);
   assert.equal(next.lastChange, null);
   state.nests.fixture = next;
-  next = updateNest(state, wideNest, { ok: true, block: 100, pollIntervalSecs: 60 }, 1_000_001);
+  next = updateNest(state, wideNest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 60 }, 1_000_001);
   assert.equal(next.lastChange, null);
   state.nests.fixture = next;
-  next = updateNest(state, wideNest, { ok: true, block: 100, pollIntervalSecs: 60 }, 1_001_001);
+  next = updateNest(state, wideNest, { ok: true, block: 100, tip: 101, pollIntervalSecs: 60 }, 1_001_001);
   assert.equal(next.lastChange.kind, 'bad');
 });
 
@@ -78,6 +104,7 @@ test('progress, 204, and invalid responses follow the required health semantics'
   next = updateNest(state, nest, { ok: true, block: 101, pollIntervalSecs: 300 }, 900_001);
   assert.equal(next.badReason, null);
   assert.throws(() => extractHealth({}), /last_block/);
+  assert.throws(() => extractHealth({ ...ready, tip: null }), /tip/);
 });
 
 test('end-to-end fixture: no duplicate, recovery once, and state survives runs', async () => {
