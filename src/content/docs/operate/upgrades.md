@@ -68,7 +68,7 @@ history source.
 ### 5.25.1
 
 Replace the binary and restart. A 5.25.0 store is used as it is, with no storage migration, and no
-NID, registry hash or sealed segment moves. Coming from 5.24.x, take 5.25.1 rather than 5.25.0 and
+NID, registry hash or sealed segment moves. Coming from 5.24.x, take 5.25.2 rather than 5.25.0 and
 read the 5.25 notes above as well. The upgrade commands are the install ones, and each takes the
 latest release:
 
