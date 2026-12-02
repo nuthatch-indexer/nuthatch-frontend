@@ -27,17 +27,6 @@ export const publicNests: PublicNest[] = [
       "curl 'https://nuthatch-indexer.com/nests/bounty-nest/sql?q=SELECT%20*%20FROM%20open_bounties'",
   },
   {
-    id: 'base-history',
-    name: 'Base address history',
-    chain: 'base',
-    for: { label: 'agntn/explorers', href: 'https://github.com/agntn/explorers/issues/253' },
-    summary:
-      'One active account in the Etherscan-shaped /api, keyless: its balance, transactions, internal transactions and token transfers on Base.',
-    endpoint: 'https://nuthatch-indexer.com/nests/base-history',
-    example:
-      "curl 'https://nuthatch-indexer.com/nests/base-history/api?module=account&action=balance&address=0x342d8f4fa18008495879d29f9ea93d28afb74d2f'",
-  },
-  {
     id: 'gnosis-history',
     name: 'RealT wallet on Gnosis',
     chain: 'gnosis',
