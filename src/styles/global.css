@@ -237,6 +237,7 @@ kbd {
 /* A table scrolls in its own box, so its code should widen the column rather than break. */
 :is(td, th) > code { overflow-wrap: normal; }
 h1, h2, h3 { overflow-wrap: break-word; }
+.nw { white-space: nowrap; }
 
 /* Copy buttons stay small to the eye but take a 44px tap. */
 .copyblock-btn { position: relative; }

@@ -10,8 +10,10 @@ interface Props {
 const { command, prompt = true, size = 'md', label = 'Copy command' } = Astro.props;
 // Wrappable only at spaces and after a slash, so a narrow screen never splits a word.
 const tokens = (command.match(/[^\s/]*\/+|[^\s/]+|\s+/g) ?? []).map((text) => ({ text, space: /^\s+$/.test(text) }));
+// An address or tarball name this long only fits a phone with the whole width to itself.
+const long = tokens.some((t) => !t.space && t.text.length > 30);
 ---
-<div class={`copyblock copyblock--${size}`}>
+<div class:list={['copyblock', `copyblock--${size}`, long && 'copyblock--long']}>
   <code class="copyblock-code">
     {prompt && <span class="copyblock-prompt" aria-hidden="true">$</span>}
     <span class="copyblock-text">{tokens.map((t) => t.space ? t.text : <Fragment><span class="copyblock-seg">{t.text}</span><wbr /></Fragment>)}</span>
@@ -53,6 +55,9 @@ const tokens = (command.match(/[^\s/]*\/+|[^\s/]+|\s+/g) ?? []).map((text) => ({
     .copyblock--lg .copyblock-code { font-size: 0.75rem; }
     /* Narrow screens wrap at spaces and after a slash rather than clipping the line. */
     .copyblock-code { white-space: normal; align-items: flex-start; background: none; }
+    .copyblock--long { flex-direction: column; align-items: stretch; gap: 0; padding-inline: 6px; }
+    .copyblock--long .copyblock-code { font-size: 0.625rem; letter-spacing: -0.02em; gap: 0.3rem; }
+    .copyblock--long .copyblock-btn { align-self: flex-end; border-left: 0; }
   }
   .copyblock-seg { white-space: nowrap; }
   .copyblock-prompt { color: var(--accent); user-select: none; }
