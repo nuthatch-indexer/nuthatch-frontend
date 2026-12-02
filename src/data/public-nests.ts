@@ -27,28 +27,6 @@ export const publicNests: PublicNest[] = [
       "curl 'https://nuthatch-indexer.com/nests/bounty-nest/sql?q=SELECT%20*%20FROM%20open_bounties'",
   },
   {
-    id: 'irmarket',
-    name: 'IRMarket',
-    chain: 'monad-testnet',
-    for: { label: 'dixia/IRMarket', href: 'https://github.com/dixia/IRMarket/issues/1' },
-    summary:
-      'IRMarket and Monoracle events from deployment, following the tip every 2 seconds, with a positions view per wallet. SQL at /sql.',
-    endpoint: 'https://nuthatch-indexer.com/nests/irmarket',
-    example:
-      "curl 'https://nuthatch-indexer.com/nests/irmarket/sql?q=SELECT%20*%20FROM%20irmarket__market_created%20LIMIT%205'",
-  },
-  {
-    id: 'rotki-demo',
-    name: 'rotki demo',
-    chain: 'ethereum',
-    for: { label: 'rotki', href: '/rotki' },
-    summary:
-      'Address history for one account, vitalik.eth, in the Etherscan-shaped /api rotki reads: transactions, internal transactions and token transfers.',
-    endpoint: 'https://nuthatch-indexer.com/nests/rotki-demo',
-    example:
-      "curl 'https://nuthatch-indexer.com/nests/rotki-demo/api?module=account&action=tokentx&address=0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&startblock=24000000&endblock=24100000&page=1&offset=10'",
-  },
-  {
     id: 'base-history',
     name: 'Base address history',
     chain: 'base',
@@ -71,39 +49,6 @@ export const publicNests: PublicNest[] = [
       "curl 'https://nuthatch-indexer.com/nests/gnosis-history/api?module=account&action=tokentx&address=0x10497611ee6524d75fc45e3739f472f83e282ad5&startblock=32100000&endblock=48900000&page=1&offset=10'",
   },
   {
-    id: 'base-usdc',
-    name: 'Base USDC',
-    chain: 'base',
-    for: { label: 'anyone trying Nuthatch', href: '/docs/ai/mcp' },
-    summary:
-      "Every Circle USDC event on Base for the seven days before 19 November 2026 and everything since, about 28 million transfers at the time of writing, following the tip. Not all of Base's history. SQL at /sql and MCP over HTTP at /mcp, with a balances view per holder.",
-    endpoint: 'https://nuthatch-indexer.com/nests/base-usdc',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/base-usdc/sql' --data-urlencode 'q=SELECT count(*) FROM usdc__transfer'",
-  },
-  {
-    id: 'arc-usdc',
-    name: 'Arc testnet USDC',
-    chain: 'arc-testnet',
-    for: { label: 'anyone trying Nuthatch', href: '/docs/ai/mcp' },
-    summary:
-      "USDC on Circle's Arc testnet from block 72,550,000, the native-token Transfer and every other USDC event, following the tip every 2 seconds. SQL at /sql and MCP over HTTP at /mcp, with a balances view per holder.",
-    endpoint: 'https://nuthatch-indexer.com/nests/arc-usdc',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/arc-usdc/sql' --data-urlencode 'q=SELECT count(*) FROM usdc__transfer'",
-  },
-  {
-    id: 'gooddollar-xdc',
-    name: 'GoodDollar UBI on XDC',
-    chain: 'xdc',
-    for: { label: 'GoodDollar', href: '/showcase/?nest=gooddollar-xdc' },
-    summary:
-      'Every UBIScheme event on XDC from block 95,249,624, about 3.9 million UBIClaimed rows from 78,000 claimers, indexed from a public RPC with no HyperSync, following the tip. SQL at /sql and MCP over HTTP at /mcp. The history is still backfilling when this entry goes live.',
-    endpoint: 'https://nuthatch-indexer.com/nests/gooddollar-xdc',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/gooddollar-xdc/sql' --data-urlencode 'q=SELECT count(DISTINCT claimer) FROM ubi_scheme__u_b_i_claimed'",
-  },
-  {
     id: 'sablier-xdc',
     name: 'Sablier on XDC',
     chain: 'xdc',
@@ -113,28 +58,6 @@ export const publicNests: PublicNest[] = [
     endpoint: 'https://nuthatch-indexer.com/nests/sablier-xdc',
     example:
       "curl -sG 'https://nuthatch-indexer.com/nests/sablier-xdc/sql' --data-urlencode 'q=SELECT count(*) FROM lockup_v2_0__create_lockup_linear_stream'",
-  },
-  {
-    id: 'pharos-eth',
-    name: 'LP token holders on Ethereum',
-    chain: 'ethereum',
-    for: { label: 'pharos-watch', href: '/showcase/?nest=pharos-eth' },
-    summary:
-      'Every Transfer of two liquidity-pool tokens, LUSD3CRV and the Uniswap V2 USDC/USDT pair, about 109,000 rows since launch, so holders and supply can be replayed in SQL. Block times are not stored. SQL at /sql and MCP over HTTP at /mcp.',
-    endpoint: 'https://nuthatch-indexer.com/nests/pharos-eth',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/pharos-eth/sql' --data-urlencode 'q=SELECT count(*) FROM lusd3crv__transfer'",
-  },
-  {
-    id: 'beefy-hyperevm',
-    name: 'Beefy vaults on HyperEVM',
-    chain: 'hyperevm',
-    for: { label: 'Beefy', href: '/showcase/?nest=beefy-hyperevm' },
-    summary:
-      'Every vault, reward pool and CLM manager the three Beefy factories on HyperEVM have created, discovered from the factories and indexed from the block each was made, about 40,000 events with their transfers, deposits, withdrawals and stakes, following the tip. Block times are not stored. SQL at /sql and MCP over HTTP at /mcp.',
-    endpoint: 'https://nuthatch-indexer.com/nests/beefy-hyperevm',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/beefy-hyperevm/sql' --data-urlencode 'q=SELECT count(*) FROM clm_manager__deposit'",
   },
   {
     id: 'mpamm-monad',
@@ -157,39 +80,6 @@ export const publicNests: PublicNest[] = [
     endpoint: 'https://nuthatch-indexer.com/nests/spendshield-aevum',
     example:
       "curl -sG 'https://nuthatch-indexer.com/nests/spendshield-aevum/sql' --data-urlencode 'q=SELECT count(*) FROM spend_shield__agent_paid'",
-  },
-  {
-    id: 'gmechain-exchange',
-    name: 'GME Chain exchange (WGME, USDG, GME/USDG pool)',
-    chain: 'gme-chain',
-    for: { label: 'GME Chain', href: '/showcase/?nest=gmechain-exchange' },
-    summary:
-      'The documented exchange contracts on GME Chain mainnet (chain id 12821), from block 0: Wrapped GME, bridged USDG, the Uniswap V2 factory and router, the GME/USDG pair and the token bridge router and gateway. Read through GME\'s own public RPC and following its tip; the chain\'s tip was block 37 when this was added, so a short history is the chain, not the nest. SQL at /sql and MCP over HTTP at /mcp.',
-    endpoint: 'https://nuthatch-indexer.com/nests/gmechain-exchange',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/gmechain-exchange/sql' --data-urlencode 'q=SELECT count(*) FROM pair__sync'",
-  },
-  {
-    id: 'ens-registrar',
-    name: 'ENS registrations on Ethereum',
-    chain: 'ethereum',
-    for: { label: 'the launch demo', href: '/showcase/?nest=ens-registrar' },
-    summary:
-      'Every .eth registration and renewal on Ethereum mainnet: the ENS v1 ETHRegistrarController from block 16,925,618 (March 2023) and the ENSv2 ETHRegistrar from block 26,183,999, about 1.5 million events with a registrations view over both, following the tip. SQL at /sql and MCP over HTTP at /mcp.',
-    endpoint: 'https://nuthatch-indexer.com/nests/ens-registrar',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/ens-registrar/sql' --data-urlencode 'q=SELECT count(*) FROM registrations'",
-  },
-  {
-    id: 'poh-registry',
-    name: 'Proof of Humanity v1 registry on Ethereum',
-    chain: 'ethereum',
-    for: { label: 'pohi-protocol/pohi#66', href: 'https://github.com/pohi-protocol/pohi/issues/66' },
-    summary:
-      'Every event of the Proof of Humanity v1 registry (0xC5E9dDebb09Cd64DfaCab4011A0D5cEDaf7c9BDb) on Ethereum mainnet from its deployment at block 12,011,577: 14 event tables, submissions, vouches, challenges, disputes and rulings, following the tip. Events only: whether an address is registered today is the contract\'s isRegistered view, an eth_call, not a table. SQL at /sql and MCP over HTTP at /mcp.',
-    endpoint: 'https://nuthatch-indexer.com/nests/poh-registry',
-    example:
-      "curl -sG 'https://nuthatch-indexer.com/nests/poh-registry/sql' --data-urlencode 'q=SELECT count(*) FROM proof_of_humanity__add_submission'",
   },
   {
     id: 'maverick-v1-bsc',
