@@ -47,10 +47,6 @@
       "destination": "https://bounties.89.167.109.4.sslip.io/:path*"
     },
     {
-      "source": "/nests/base-history/:path*",
-      "destination": "https://base-history.89.167.109.4.sslip.io/:path*"
-    },
-    {
       "source": "/nests/gnosis-history/:path*",
       "destination": "https://gnosis-history.89.167.109.4.sslip.io/:path*"
     },
