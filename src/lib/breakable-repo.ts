@@ -8,6 +8,6 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => ({
 
 // Break repository labels at path and name boundaries, never in the middle of a word.
 export const breakableRepo = (repo: string) => repo
-  .split(/(?<=[/-])/)
+  .split(/(?<=[/.-])/)
   .map(escapeHtml)
   .join('<wbr>');
