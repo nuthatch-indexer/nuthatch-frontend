@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.2 (2026-12-02)
+checked: 5.25.3 (2026-12-03)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -125,6 +125,32 @@ What to know:
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.2) carry the rest,
 including two known P1 issues: one in the hosted-nest deploy scripts (#3221) and one in the opt-in
 Xatu history source (#3102).
+
+### 5.25.3
+
+Replace the binary and restart. A 5.25.2 store is used as it is. This is a patch that hardens the
+hosted deploy kit, with no storage migration and no re-index. Coming from an earlier release, read
+the notes above as well.
+
+What to know if you use the hosted-nest scripts under `deploy/`:
+
+- **`dev` reads the audit endpoint from `NUTHATCH_AUDIT_RPC`** (#3255), so a keyed URL need not be an
+  argument. `--audit-rpc` still works. Install this release, then re-run
+  `deploy/audit/enable-from-mac.sh`: it puts the URL in a 0600 environment file and removes an old
+  `--audit-rpc` from the unit.
+- **Rotate any exposed key.** If an audit RPC key was ever in a unit file or a process argument,
+  rotate it.
+- **Check nests for symlinks before a new export** (#3255). `gate-export.sh` now refuses a nest or a
+  stage that holds one.
+- **XDC shim users: reinstall the shim config and restart it** (#3255). The shim now verifies the
+  upstream's certificate and name.
+- **`remove-nest.sh` also refuses `sablier-xdc`** (#3258).
+
+Evidence bundles made by 5.25.2 were not re-verified against this build, and the deploy kit changes
+have not been tried on a real systemd box. The opt-in Xatu history source still checks no checksum
+on its logs files (#3102).
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.3) carry the rest.
 
 ## Upgrading to 5.24
 
