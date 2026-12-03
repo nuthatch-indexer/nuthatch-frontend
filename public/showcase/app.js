@@ -259,9 +259,11 @@ async function renderCharts(ev) {
   $("#top-sub").textContent = dec ? `by total ${ev.symbol || "amount"} sent` : "by number of events";
   hbars($("#chart-top"), top.rows.map((r) => {
     const zero = /^0x0+$/.test(r.a);
-    const sum = BigInt(String(r.v).split(".")[0]);
-    const v = dec ? (ev.decimals >= 2 ? Number(sum / 10n ** BigInt(ev.decimals - 2)) / 100 : Number(sum) / 10 ** ev.decimals) : Number(r.n);
-    return { label: zero ? "mint (0x0)" : shortHex(r.a), full: r.a, v, text: dec ? fmtCompact(v) + " " + ev.symbol : fmtInt(v) };
+    // no sum is queried without an amount column, and a queried one can come back null
+    const sum = dec && r.v != null ? BigInt(String(r.v).split(".")[0]) : null;
+    const v = !dec ? Number(r.n) : sum == null ? 0 : ev.decimals >= 2 ? Number(sum / 10n ** BigInt(ev.decimals - 2)) / 100 : Number(sum) / 10 ** ev.decimals;
+    const text = !dec ? fmtInt(v) : sum == null ? "n/a" : fmtCompact(v) + " " + ev.symbol;
+    return { label: zero ? "mint (0x0)" : shortHex(r.a), full: r.a, v, text };
   }), "Top senders");
 }
 
@@ -310,6 +312,11 @@ function renderSqlBox(cfg) {
   try { tables = (await getJSON("/tables")).tables; } catch (e) {
     $("#title").textContent = "Cannot reach this nest";
     $("#tagline").textContent = e.message + ". Check the ?nest= parameter and that this page is served from the same origin as the nest.";
+    return;
+  }
+  if (!Array.isArray(tables) || !tables.length) {
+    $("#title").textContent = "No tables yet";
+    $("#tagline").textContent = "This nest reports no tables from /tables. It may still be starting; reload in a minute.";
     return;
   }
   const ev = infer(cfg0, tables), cfg = defaults(cfg0, ev, tables);
