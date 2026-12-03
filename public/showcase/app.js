@@ -80,7 +80,8 @@ function infer(cfg, tables) {
   let t = explicit(ev.table) || tables.find((x) => /transfer/i.test(x.table)) || tables[0];
   const user = t.columns.filter((c) => c.sol_type !== "implicit");
   const addrs = user.filter((c) => c.sol_type === "address").map((c) => c.name);
-  const amt = user.find((c) => /^u?int/.test(c.sol_type) && !c.indexed);
+  // narrower integers are times, ticks and counters; scaling one printed cliffTime as 0.00
+  const amt = user.find((c) => /^u?int/.test(c.sol_type) && /^word/.test(c.storage) && !c.indexed);
   ev.table = t.table;
   ev.from = ev.from || addrs[0];
   ev.to = ev.to || addrs[1];

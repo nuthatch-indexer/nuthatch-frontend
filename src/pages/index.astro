@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import CopyBlock from '../components/CopyBlock.astro';
 import Terminal from '../components/Terminal.astro';
+import { run } from '../data/transcript';
 
 const GH = 'https://github.com/nuthatch-org/nuthatch';
 
@@ -80,10 +81,10 @@ const rows: { p: string; c: string[] }[] = [
       <p class="section-label">A real run</p>
       <Terminal />
       <p class="demo-caption">
-        A real run of 5.25.2, with some log lines left out. <code>init</code> resolves the ABI and scaffolds the
+        A real run of {run.version}, with some log lines left out. <code>init</code> resolves the ABI and scaffolds the
         project; <code>dev</code> follows the tip, seals finalized ranges to Parquet, and serves it. <code>--detach</code>
         runs it in the background and <code>--wait-rows</code> returns once the first rows are in, so
-        <code>sql</code> has something to count (761 transfers here, from the 300 blocks <code>--backfill 300</code> starts behind the tip). Without the backfill flag <code>dev</code> backfills from deployment, which for a contract with a
+        <code>sql</code> has something to count ({run.rows} transfers here, from the {run.backfill} blocks <code>--backfill {run.backfill}</code> starts behind the tip). Without the backfill flag <code>dev</code> backfills from deployment, which for a contract with a
         long history wants your own archive-capable RPC.
       </p>
     </div>
