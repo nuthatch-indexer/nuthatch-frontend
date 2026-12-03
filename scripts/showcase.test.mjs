@@ -24,6 +24,14 @@ async function load() {
   return context;
 }
 
+test('the MCP command wraps between tokens on phones without enabling mid-word breaks', async () => {
+  const css = await file('style.css');
+  const phone = css.match(/@media\(max-width:540px\)\{([^}]*)\}/)?.[1];
+  assert.match(phone, /\.codebox pre\{[^}]*white-space:pre-wrap/);
+  assert.match(phone, /\.codebox pre\{[^}]*overflow-wrap:break-word/);
+  assert.match(css, /\.codebox pre\{word-break:normal\}/);
+});
+
 test('only columns wider than 64 bits are read through *_dec', async () => {
   const columns = [
     { name: 'streamId', sol_type: 'uint256', storage: 'word32' },
