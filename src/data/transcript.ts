@@ -18,5 +18,20 @@ export const transcript: TranscriptLine[] = [
   { kind: 'out', pause: 200, text: '(1 row)' },
 ];
 
+// the caption's figures, read off the lines above so a new transcript cannot leave them behind
+const read = (pattern: RegExp) => {
+  for (const { text } of transcript) {
+    const m = pattern.exec(text);
+    if (m) return m[1];
+  }
+  throw new Error(`transcript has no line matching ${pattern}`);
+};
+
+export const run = {
+  version: read(/^nuthatch (\d+\.\d+\.\d+)$/),
+  rows: read(/^ *(\d+) *$/),
+  backfill: read(/--backfill (\d+)/),
+};
+
 export const prefix = { cmd: '$', ok: '✓', serve: '✓', out: '' } as const;
 
