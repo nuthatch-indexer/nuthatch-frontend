@@ -378,6 +378,8 @@ const tierLabel = (t: number) => (t === 0 ? 'Tier 0 · beachhead' : `Tier ${t}`)
   }
 
   .cmd { margin-top: 1rem; }
+  /* A 40-character table name is wider than a card at the usual size. */
+  .cmd :global(.copyblock--long .copyblock-code) { font-size: 0.625rem; }
   .repolink {
     display: inline-block; margin-top: 0.5rem;
     font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem;
