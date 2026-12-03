@@ -2,7 +2,7 @@
 title: Contract calls and IPFS documents
 description: Pin a contract read to a block, or resolve and verify an IPFS document, without giving up determinism.
 order: 9
-checked: 5.25.2 (2026-12-02)
+checked: 5.25.3 (2026-12-03)
 ---
 
 Two things a subgraph could do and a nest could not, until v2.6.0. Both are opt-in: a nest that
