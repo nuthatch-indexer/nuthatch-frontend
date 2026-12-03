@@ -16,7 +16,7 @@ test('short hyphenated words are kept only inside code', () => {
 test('a long token stays breakable, apart from its flag', () => {
   const url = 'nuthatch-x86_64-unknown-linux-gnu.tar.gz';
   assert.equal(keepFlags(`<code>${url}</code>`), `<code>${url}</code>`);
-  assert.equal(keepFlags('<code>--rpc=https://example.org/a/long/path</code>'), `<code>${nw('--rpc')}=https://example.org/a/long/path</code>`);
+  assert.equal(keepFlags('<code>--rpc=https://example.org/a/long/path</code>'), `<code>${nw('--rpc')}=https://<wbr>example.org/<wbr>a/<wbr>long/<wbr>path</code>`);
 });
 
 test('attributes, pre blocks, scripts and comments are left alone', () => {
@@ -28,4 +28,9 @@ test('highlighted blocks keep hyphenated words whole and may break after a slash
   const out = keepFlags('<pre class="astro-code" style="a:b"><code><span style="c:d">curl --dry-run https://nuthatch-indexer.com/x</span></code></pre>');
   assert.equal(out, '<pre class="astro-code" style="a:b"><code><span style="c:d">curl <span class="nw">--dry-run</span> https:/' +
     '/<wbr><span class="nw">nuthatch-indexer.com</span>/<wbr>x</span></code></pre>');
+});
+
+test('a long path in inline code breaks after a slash, not inside release.yml', () => {
+  assert.equal(keepFlags('<code>nuthatch-org/nuthatch/.github/workflows/release.yml</code>'),
+    `<code>${nw('nuthatch-org')}/<wbr>nuthatch/<wbr>.github/<wbr>workflows/<wbr>release.yml</code>`);
 });
