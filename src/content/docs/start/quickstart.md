@@ -19,7 +19,8 @@ The installer puts `nuthatch` in `~/.local/bin`, which a stock shell often does 
 
 Or build it with cargo, which needs the pinned toolchain - `rust-toolchain.toml` does **not** apply
 to `cargo install --git`, so without `+1.95.0` you hit a `dbsp` compiler ICE on rustc 1.97 and get
-nothing:
+nothing. It also needs `make` and a C compiler (`sudo apt install build-essential` on Debian and Ubuntu,
+`xcode-select --install` on macOS), which a minimal container lacks and the installer does not need:
 
 ```sh
 rustup toolchain install 1.95.0

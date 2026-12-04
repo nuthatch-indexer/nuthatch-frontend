@@ -108,7 +108,11 @@ and carries no database driver. See [Deploy it](/docs/operate/deploy/) for runni
 
 ## From source
 
-Only needed on a platform we do not publish a binary for. **The toolchain pin is required, not
+Only needed on a platform we do not publish a binary for. Unlike the installer, this route needs a C
+toolchain: the allocator (`tikv-jemalloc-sys`) is built from C source with `make`, and without it the
+build stops with `failed to execute command: No such file or directory`. Install `make` and a C compiler
+first: `sudo apt install build-essential` on Debian and Ubuntu, `sudo dnf groupinstall "Development Tools"`
+on Fedora and RHEL, `xcode-select --install` on macOS. **The toolchain pin is required, not
 advisory:**
 
 ```sh

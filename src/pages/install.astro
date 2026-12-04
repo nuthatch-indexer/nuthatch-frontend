@@ -45,6 +45,7 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
 
       <h2 class="ih">Cargo</h2>
       <p>Build from source straight from the repo, with Rust 1.95.0. This is the only route on a platform without a published binary. The toolchain pin is required, not advisory: <code>rust-toolchain.toml</code> does not apply to <code>cargo install --git</code>, and rustc 1.97 hits a <code>dbsp</code> ICE that installs nothing. No prebuilt binary in the trust path.</p>
+      <p>Unlike the installer, this route needs a C toolchain: the allocator (<code>tikv-jemalloc-sys</code>) is built from C source with <code>make</code>, and without it the build stops with <code>failed to execute command: No such file or directory</code>. Install <code>make</code> and a C compiler first: <code>sudo apt install build-essential</code> on Debian and Ubuntu, <code>sudo dnf groupinstall "Development Tools"</code> on Fedora and RHEL, <code>xcode-select --install</code> on macOS.</p>
       <CopyBlock command="rustup toolchain install 1.95.0" />
       <CopyBlock command="cargo +1.95.0 install --git https://github.com/nuthatch-org/nuthatch nuthatch" />
       <p class="note">
