@@ -2,7 +2,7 @@
 title: "query timeout exceeded"
 description: "Why eth_getLogs from block 0 times out on a public RPC, why a dashboard that re-scans on every refresh keeps hitting it, and what a nest does instead."
 order: 4
-checked: 5.25.3 (2026-12-03)
+checked: 5.25.4 (2026-12-05)
 ---
 
 ```text

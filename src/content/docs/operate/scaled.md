@@ -2,7 +2,7 @@
 title: "Scaled mode: a fleet"
 description: When one machine is no longer enough - a writer pool, an independently-scaled serving tier, and a control plane.
 order: 11
-checked: 5.25.3 (2026-12-03)
+checked: 5.25.4 (2026-12-05)
 ---
 
 Everything else in these docs is **embedded mode**: one binary, no external services, the thing
