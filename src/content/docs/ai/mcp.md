@@ -2,7 +2,7 @@
 title: "Agent-grade MCP"
 description: "Drive nuthatch from an agent - fully offline against the local instance."
 order: 1
-checked: 5.25.3 (2026-12-03)
+checked: 5.25.4 (2026-12-05)
 ---
 
 A nest isn't just queryable by you - it's queryable by your agent, with the same two-minute setup.
